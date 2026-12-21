@@ -386,8 +386,7 @@ def reset_password(email, password):
 
 
 # ---------- demo data ----------
-@app.cli.command("seed-demo")
-def seed_demo():
+def create_demo():
     """Create demo@memora.app / demo123 with the sample topics from the prototype."""
     if User.query.filter_by(email="demo@memora.app").first():
         print("Demo user already exists.")
@@ -414,8 +413,15 @@ def seed_demo():
     print("Demo user created: demo@memora.app / demo123")
 
 
+@app.cli.command("seed-demo")
+def seed_demo():
+    create_demo()
+
+
 with app.app_context():
     db.create_all()
 
 if __name__ == "__main__":
+    with app.app_context():
+        create_demo()  # demo login for local use; remove before deploying
     app.run(debug=True)
