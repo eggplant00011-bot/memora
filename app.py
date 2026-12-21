@@ -2,13 +2,16 @@ import os
 from datetime import date, datetime, timedelta
 from functools import wraps
 
+import json
+
 import click
 from flask import Flask, flash, jsonify, redirect, render_template, request, session, url_for
 from flask_sqlalchemy import SQLAlchemy
 from werkzeug.security import check_password_hash, generate_password_hash
 
 from ml_model import FEATURES, predict_risk, risk_label
-from question_bank import QUESTION_BANK
+from ai_quiz import make_questions, make_topics
+from question_bank import QUESTION_BANK, STARTER_TOPICS
 
 app = Flask(__name__)
 app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY", "dev-change-me")
@@ -66,6 +69,26 @@ class Revision(db.Model):
     topic_id = db.Column(db.Integer, db.ForeignKey("topic.id"), nullable=False)
     done_on = db.Column(db.Date, nullable=False, default=date.today)
     topic = db.relationship("Topic", backref="revisions")
+
+
+class GeneratedQuiz(db.Model):
+    topic_id = db.Column(db.Integer, db.ForeignKey("topic.id"), primary_key=True)
+    data = db.Column(db.Text, nullable=False)  # JSON list of questions
+
+
+def questions_for(t):
+    """Built-in questions, else saved ones, else generate now and save."""
+    fixed = QUESTION_BANK.get(t.name.lower())
+    if fixed:
+        return fixed
+    saved = db.session.get(GeneratedQuiz, t.id)
+    if saved:
+        return json.loads(saved.data)
+    qs = make_questions(t.subject.name, t.name)
+    if qs:
+        db.session.add(GeneratedQuiz(topic_id=t.id, data=json.dumps(qs)))
+        db.session.commit()
+    return qs
 
 
 # ---------- helpers ----------
@@ -242,7 +265,14 @@ def add_subject():
         return redirect(url_for("subjects"))
     s = Subject(user_id=session["uid"], name=name)
     db.session.add(s)
+    starters = STARTER_TOPICS.get(" ".join(name.lower().split())) or make_topics(name)
+    for topic, difficulty in starters:
+        s.topics.append(Topic(name=topic, difficulty=difficulty))
     db.session.commit()
+    if starters:
+        flash(f"{name} added with {len(starters)} quiz topic(s).", "ok")
+    else:
+        flash(f"{name} added. Topics could not be created automatically, so add one yourself.", "ok")
     return redirect(url_for("subjects", subject=s.id))
 
 
@@ -299,7 +329,7 @@ def quizzes():
 @app.get("/api/quiz/<int:tid>")
 @login_required
 def quiz_questions(tid):
-    qs = QUESTION_BANK.get(own_topic(tid).name.lower(), [])
+    qs = questions_for(own_topic(tid))
     return jsonify([{"q": q, "options": o} for q, o, _ in qs])
 
 
@@ -307,7 +337,7 @@ def quiz_questions(tid):
 @login_required
 def quiz_submit(tid):
     t = own_topic(tid)
-    qs = QUESTION_BANK.get(t.name.lower(), [])
+    qs = questions_for(t)
     answers = (request.get_json(silent=True) or {}).get("answers", [])
     if not qs:
         return jsonify(error="No questions for this topic"), 400
