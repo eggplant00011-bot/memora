@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Smart Revision Scheduler · Memora{% endblock %}
+{% block content %}
+<div class="head"><div><h1>Smart Revision Scheduler</h1><p class="sub">Personalized timetable ordered by forgetting risk</p></div></div>
+<div class="card"><h2>Revise first</h2>
+  {% for r in first %}<div class="split"><b>{{ loop.index }}. {{ r.topic.name }}</b><span class="pill {{ RC[r.risk] }}">{{ r.risk }}</span></div>
+  {% else %}<p class="sub">Add topics to get a timetable.</p>{% endfor %}</div>
+<div class="card gap"><h2>This week</h2><div class="week">
+  {% for d, rows in days %}<div class="day"><b>{{ d.strftime('%a %d') }}</b>
+    {% for r in rows %}<span class="pill {{ RC[r.risk] }}">{{ r.topic.name }}</span>{% else %}<small>Free</small>{% endfor %}</div>{% endfor %}
+</div></div>
+{% endblock %}

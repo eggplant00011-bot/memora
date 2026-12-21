@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Log in · Memora{% endblock %}
+{% block content %}
+<div class="auth auth-both">
+  <section class="hero">
+    <span class="logo big">M</span><h1>Welcome to Memora</h1><p>Secure student accounts</p>
+    <ul><li>✓ Predict what you may forget</li><li>✓ Smart revision timetable</li><li>✓ Track your progress</li></ul>
+  </section>
+  <section class="card auth-card">
+    <h2>Student login</h2>
+    <form method="post" action="{{ url_for('login') }}">
+      <label for="le">Email</label><input id="le" name="email" type="email" placeholder="Enter email" required>
+      <label for="lp">Password</label><input id="lp" name="password" type="password" placeholder="Enter password" required>
+      <button class="btn" style="width:100%">Log in</button>
+    </form>
+    <details class="auth-switch"><summary>Forgot password?</summary>Ask your project administrator to reset it.</details>
+  </section>
+  <section class="card auth-card">
+    <h2>New student registration</h2>
+    <form method="post" action="{{ url_for('register') }}">
+      <label for="rn">Full name</label><input id="rn" name="name" placeholder="Enter full name" required>
+      <label for="re">Email</label><input id="re" name="email" type="email" placeholder="Enter email" required>
+      <label for="rp">Password</label><input id="rp" name="password" type="password" minlength="6" placeholder="Create password (at least 6 characters)" required>
+      <button class="btn teal" style="width:100%">Create account</button>
+    </form>
+  </section>
+</div>
+{% endblock %}

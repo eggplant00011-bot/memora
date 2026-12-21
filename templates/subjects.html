@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Subjects & topics · Memora{% endblock %}
+{% block content %}
+<div class="head"><div><h1>Subjects & topics</h1><p class="sub">Add and manage subjects and learned topics</p></div></div>
+<div class="two" style="grid-template-columns:1fr 2fr">
+  <div class="card"><h2>Subjects</h2>
+    <div class="list">{% for s in subs %}<a href="{{ url_for('subjects', subject=s.id) }}" class="{{ 'on' if selected and s.id == selected.id }}">
+      <b><span class="logo">{{ s.name[0]|upper }}</span> {{ s.name }}</b><small>{{ s.topics|length }} topic{{ '' if s.topics|length == 1 else 's' }}</small></a>
+    {% else %}<p class="sub">No subjects yet. Add your first one below.</p>{% endfor %}</div>
+    <form method="post" action="{{ url_for('add_subject') }}"><label for="sn">New subject</label>
+      <input id="sn" name="name" placeholder="e.g. Chemistry" required><button class="btn teal">Add subject</button></form>
+  </div>
+  <div class="card">
+    {% if selected %}<h2>Topics: {{ selected.name }}</h2>
+    {% for t in selected.topics %}<div class="split"><b>{{ t.name }}</b>
+      <span class="pill {{ {1:'green',2:'amber',3:'red'}[t.difficulty] }}">{{ DIFF[t.difficulty] }}</span></div>
+    {% else %}<p class="sub">No topics yet.</p>{% endfor %}
+    <form method="post" action="{{ url_for('add_topic') }}"><input type="hidden" name="subject_id" value="{{ selected.id }}">
+      <label for="tn">New topic</label><input id="tn" name="name" placeholder="e.g. Photosynthesis" required>
+      <label for="td">Difficulty</label><select id="td" name="difficulty"><option>Easy</option><option selected>Medium</option><option>Hard</option></select>
+      <button class="btn">Add topic</button></form>
+    {% else %}<p class="sub">Add a subject to start adding topics.</p>{% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Study log · Memora{% endblock %}
+{% block content %}
+<div class="head"><div><h1>Study log</h1><p class="sub">Record study duration and learning history</p></div></div>
+<div class="two" style="grid-template-columns:1fr 1fr">
+  <div class="card"><h2>Record study session</h2>
+    {% if topics %}<form method="post">
+      <label for="t">Topic</label><select id="t" name="topic_id" required>{% for t in topics %}<option value="{{ t.id }}">{{ t.name }} ({{ t.subject.name }})</option>{% endfor %}</select>
+      <label for="m">Duration (minutes)</label><input id="m" name="minutes" type="number" min="1" max="600" placeholder="Enter duration" required>
+      <label for="d">Date</label><input id="d" name="date" type="date" value="{{ today.isoformat() }}" max="{{ today.isoformat() }}" required>
+      <button class="btn">Save session</button></form>
+    {% else %}<p class="sub">Add a topic first.</p><a class="btn" href="{{ url_for('subjects') }}">Add topics</a>{% endif %}
+  </div>
+  <div class="card"><h2>Study history</h2>
+    {% for s in history %}<div class="split"><span><b>{{ s.topic.name }}</b> <small>{{ s.studied_on.strftime('%d %b') }}</small></span><span>{{ s.minutes }} min</span></div>
+    {% else %}<p class="sub">No sessions logged yet.</p>{% endfor %}
+    <div class="split"><b>Total this week</b><b>{{ week }} min</b></div>
+  </div>
+</div>
+{% endblock %}

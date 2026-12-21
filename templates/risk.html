@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Risk prediction · Memora{% endblock %}
+{% block content %}
+<div class="head"><div><h1>Forgetting risk prediction</h1><p class="sub">The model estimates the chance of forgetting each topic</p></div></div>
+<div class="card"><h2>Predicted forgetting risk</h2>
+  <div class="row tbl"><small>Topic</small><small>Subject</small><small>Probability</small><small>Risk</small></div>
+  {% for r in items %}<div class="row tbl"><b>{{ r.topic.name }}</b><span class="sub">{{ r.subject }}</span>
+    <div style="display:flex;align-items:center;gap:10px"><div class="bar" style="flex:1"><i class="{{ RC[r.risk] }}" style="width:{{ r.pct }}%"></i></div><b>{{ r.pct }}%</b></div>
+    <span class="pill {{ RC[r.risk] }}">{{ r.risk }}</span></div>
+  {% else %}<p class="sub">No topics to predict yet. <a href="{{ url_for('subjects') }}"><u>Add topics</u></a>.</p>{% endfor %}
+</div>
+<div class="card" style="margin-top:14px;background:#eef0ff"><h2>Model inputs</h2><div class="chips">{% for i in inputs %}<span>{{ i }}</span>{% endfor %}</div></div>
+{% endblock %}

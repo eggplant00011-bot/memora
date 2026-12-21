@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Progress Monitoring · Memora{% endblock %}
+{% block content %}
+<div class="head"><div><h1>Progress Monitoring</h1><p class="sub">Revision activity, reminders and learning improvement</p></div></div>
+<div class="two half">
+  <div class="card"><h2>Reminders</h2>
+    {% for r in reminders %}<div class="split"><span><b>{{ r.topic.name }}</b><br><small>{{ r.when }}</small></span>
+      {% if r.today %}<form method="post" action="{{ url_for('revise', tid=r.topic.id) }}"><button class="btn sm teal">Done</button></form>
+      {% else %}<span class="pill indigo">Upcoming</span>{% endif %}</div>
+    {% else %}<p class="sub">Nothing due.</p>{% endfor %}</div>
+  <div class="card"><h2>Revisions completed</h2><div class="cols">
+    {% for day, n in chart %}<div><b>{{ n }}</b><i style="height:{{ n / top * 100 }}px"></i><small>{{ day }}</small></div>{% endfor %}</div>
+    <h2>Quiz improvement</h2>
+    {% for name, f, n in gains %}<div class="split"><b>{{ name }}</b><span>{{ f }}% → {{ n }}%</span></div>
+    {% else %}<p class="sub">Take a topic's quiz twice to compare scores.</p>{% endfor %}</div>
+</div>
+{% endblock %}

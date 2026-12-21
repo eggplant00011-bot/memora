@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Dashboard · Memora{% endblock %}
+{% block content %}
+<div class="head"><div><h1>Student dashboard</h1><p class="sub">Quiz results, forgetting risks and revision progress</p></div>
+  <a class="btn" href="{{ url_for('study_log') }}">+ Log study</a></div>
+{% if not items %}
+<div class="card"><h2>No topics yet</h2><p class="sub">Add a subject and its topics, then log a study session to see what you are likely to forget.</p>
+  <a class="btn" href="{{ url_for('subjects') }}">Add subjects</a></div>
+{% else %}
+<div class="grid4">
+  <div class="card stat"><small>Topics tracked</small><b>{{ items|length }}</b><span class="pill indigo">+{{ new_week }} this week</span></div>
+  <div class="card stat"><small>High-risk topics</small><b>{{ high }}</b>{% if high %}<span class="pill red">needs revision</span>{% else %}<span class="pill green">all clear</span>{% endif %}</div>
+  <div class="card stat"><small>Revisions due today</small><b>{{ due|length }}</b><span class="pill amber">{{ 'on schedule' if due else 'nothing pending' }}</span></div>
+  <div class="card stat"><small>Average quiz score</small><b>{{ (avg ~ '%') if avg is not none else '–' }}</b>{% if avg is none %}<span class="pill indigo">take a quiz</span>{% elif improving %}<span class="pill green">▲ improving</span>{% endif %}</div>
+</div>
+<div class="two">
+  <div class="card"><h2>Forgetting risk by topic</h2>
+    {% for r in items[:6] %}<div class="row"><b>{{ r.topic.name }}</b>
+      <div class="bar"><i class="{{ RC[r.risk] }}" style="width:{{ r.pct }}%"></i></div><b>{{ r.pct }}%</b><span class="pill {{ RC[r.risk] }}">{{ r.risk }}</span></div>{% endfor %}
+  </div>
+  <div class="stack">
+    <div class="card center"><h2>Quiz score</h2>
+      {% if avg is not none %}<div class="donut" style="--p:{{ avg }}"><span>{{ avg }}%</span></div><small>Average across {{ scored }} topics</small>
+      {% else %}<p class="sub">No quiz results yet.</p>{% endif %}</div>
+    <div class="card"><h2>Recent reminders</h2>
+      <ul class="dots">{% for c, t in reminders %}<li><i class="dot {{ c }}"></i>{{ t }}</li>{% else %}<li class="sub">Nothing due.</li>{% endfor %}</ul></div>
+  </div>
+</div>
+{% endif %}
+{% endblock %}
